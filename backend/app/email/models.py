@@ -1,58 +1,53 @@
-"""SQLAlchemy model for email drafts."""
-
-from datetime import datetime, timezone
+﻿from datetime import datetime
 from enum import Enum
+import uuid
 
-from sqlalchemy import Enum as SqlEnum
-from sqlalchemy import String, Text
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import Column, DateTime, ForeignKey, String, Text
+from sqlalchemy.orm import relationship
 
-
-class Base(DeclarativeBase):
-    """Declarative base for the email model."""
+from app.database import Base
 
 
 class EmailDraftStatus(str, Enum):
-    """Lifecycle states supported by an email draft."""
-
     DRAFT = "draft"
     PENDING_APPROVAL = "pending_approval"
     APPROVED = "approved"
-    SENT = "sent"
     REJECTED = "rejected"
+    SENT = "sent"
+    FAILED = "failed"
 
 
-def _utc_timestamp() -> str:
-    """Return a UTC timestamp in the format used by the SQLite schema."""
-    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace(
-        "+00:00", "Z"
-    )
+class EmailMessage(Base):
+    __tablename__ = "email_messages"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    thread_id = Column(String, index=True, nullable=False)
+    sender = Column(String(255), nullable=False)
+    recipients = Column(Text, nullable=False)
+    subject = Column(String(500), nullable=False)
+    body = Column(Text, nullable=False)
+    received_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    drafts = relationship("EmailDraft", back_populates="source_message")
 
 
 class EmailDraft(Base):
-    """Maps an email draft to the existing ``email_drafts`` table."""
-
     __tablename__ = "email_drafts"
 
-    id: Mapped[str] = mapped_column(String, primary_key=True)
-    recipients_json: Mapped[str] = mapped_column(Text, nullable=False)
-    subject: Mapped[str] = mapped_column(Text, nullable=False)
-    body: Mapped[str] = mapped_column(Text, nullable=False)
-    status: Mapped[EmailDraftStatus] = mapped_column(
-        SqlEnum(
-            EmailDraftStatus,
-            name="email_draft_status",
-            native_enum=False,
-            create_constraint=False,
-            values_callable=lambda statuses: [status.value for status in statuses],
-        ),
-        nullable=False,
-        default=EmailDraftStatus.DRAFT,
-    )
-    created_at: Mapped[str] = mapped_column(
-        String(32), nullable=False, default=_utc_timestamp
-    )
-    updated_at: Mapped[str] = mapped_column(
-        String(32), nullable=False, default=_utc_timestamp, onupdate=_utc_timestamp
-    )
-    sent_at: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    source_message_id = Column(String, ForeignKey("email_messages.id"), nullable=True)
+    thread_id = Column(String, index=True, nullable=True)
+    to_addresses = Column(Text, nullable=False)
+    cc_addresses = Column(Text, nullable=True)
+    subject = Column(String(500), nullable=False)
+    body = Column(Text, nullable=False)
+    tone = Column(String(64), default="concise_professional", nullable=False)
+    status = Column(String(32), default=EmailDraftStatus.DRAFT.value, index=True, nullable=False)
+    approval_request_id = Column(String, nullable=True, index=True)
+    provider_message_id = Column(String(255), nullable=True)
+    last_error = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    sent_at = Column(DateTime, nullable=True)
+
+    source_message = relationship("EmailMessage", back_populates="drafts")
