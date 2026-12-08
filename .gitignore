@@ -1,43 +1,50 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyd
-.Python
 .venv/
 venv/
-env/
-build/
-dist/
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Local configuration and secrets
-.env
-.env.*
-!.env.example
-
-# Local databases and generated data
 *.db
-*.sqlite
-*.sqlite3
-instance/
+*.db-wal
+*.db-shm
+.env
+.pytest_cache/
+htmlcov/
+.coverage
 
-# Node / frontend
+# Node
 node_modules/
 frontend/dist/
-frontend/.vite/
-npm-debug.log*
-*.log
-*.tmp
-*.bak
+frontend/coverage/
+*.local
 
-# Editors and operating systems
-.vscode/*
-!.vscode/extensions.json
+# Editors / OS
+.vscode/
 .idea/
-.DS_Store
+.DS_Store/
 Thumbs.db
+
+# Local legacy backup
+_legacy/
+
+# Temporary diagnostic files
+0
+app_dirs.txt
+backend_files.txt
+chat_result.txt
+dash_check.txt
+dash_raw.txt
+dir_test.txt
+e2e_results.txt
+files.txt
+health.txt
+login.txt
+old_dirs.txt
+pip_install.txt
+src_files.txt
+backend/pytest_output.txt
+test_all.ps1
+test_chat.ps1
+test_chat2.ps1
+
+# TypeScript build cache
+*.tsbuildinfo
