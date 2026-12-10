@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useLocation as useRRLocation } from "react-router-dom";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3, Bell, Bot, Calendar, ClipboardList, FileText,
@@ -11,6 +10,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../context/ToastContext";
 import { approvalsApi, remindersApi } from "../services/api";
 import { useReminderNotifications } from "../hooks/useReminderNotifications";
+import TaskMascotWalker from "../components/TaskMascotWalker";
 
 const NAV = [
   { to: "/dashboard",  label: "Dashboard",     icon: LayoutDashboard },
@@ -37,31 +37,6 @@ const PAGE_TITLES: Record<string, string> = {
   "/analytics": "Analytics",
   "/settings":  "Settings",
 };
-
-/** Floating robot widget — bounces up/down, click opens assistant */
-function RobotWidget() {
-  const navigate = useNavigate();
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <button
-      onClick={() => navigate("/assistant")}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      title="Open AI Assistant"
-      className={`fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-xl
-        border border-primary/30 bg-card text-foreground shadow-lg
-        transition-all duration-200
-        ${hovered ? "scale-110 shadow-[0_0_18px_rgba(249,115,22,0.45)] border-primary/60" : ""}
-      `}
-      style={{ boxShadow: hovered ? "0 0 0 3px rgba(249,115,22,0.18), 0 4px 16px rgba(0,0,0,0.4)" : "0 2px 10px rgba(0,0,0,0.3)" }}
-    >
-      <span className={`robot-float text-lg select-none ${hovered ? "[animation-play-state:paused]" : ""}`}>
-        🤖
-      </span>
-    </button>
-  );
-}
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -227,8 +202,8 @@ export default function AppLayout() {
         </main>
       </div>
 
-      {/* Floating robot */}
-      <RobotWidget />
+      {/* Mascot walker — purely decorative, pointer-events:none */}
+      <TaskMascotWalker />
     </div>
   );
 }

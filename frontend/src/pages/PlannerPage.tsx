@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Coffee, GraduationCap, RefreshCw, Sparkles, Sun,
   Users, Briefcase, Clock,
@@ -67,13 +67,6 @@ export default function PlannerPage() {
     },
     [date, toast],
   );
-
-  useEffect(() => {
-    plannerApi
-      .today()
-      .then(setPlan)
-      .catch(() => undefined);
-  }, []);
 
   return (
     <div className="space-y-6">
